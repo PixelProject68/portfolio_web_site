@@ -914,6 +914,7 @@ html{background:var(--paper)}
 .tp-timer svg.i{width:16px;height:16px;color:var(--ok)}
 .tp-amt .v{margin-top:8px;font:800 52px/1.1 "Manrope",var(--f-body);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .tp-amt .v small{font-size:32px;color:var(--mu);font-weight:700;margin-left:6px}
+.tp-amt .v .dc{color:var(--mu);opacity:.7}
 .tp-id{display:inline-flex;align-items:center;gap:8px;margin-top:10px;height:30px;padding:0 10px;border-radius:9px;background:var(--gl2);box-shadow:inset 0 0 0 1px var(--ln);color:var(--mu);font-size:13px}
 .tp-id b{color:var(--tx)}
 .tp-card{padding:24px}
@@ -1006,7 +1007,22 @@ html{background:var(--paper)}
 .tpm-dots i.on{background:var(--g2);width:18px;border-radius:3px}
 .tpm-bot{position:absolute;left:16px;right:16px;bottom:34px;display:flex;gap:10px}
 .tpm-bot .tp-btn{flex:1;height:56px}
-.tpm-bot .tp-btn.ghost{flex:0 0 112px}
+.tpm-bot .tp-btn.ghost{flex:0 0 100px}
+/* lift to confirm: knob rises out of the bar, glow follows; amount stays visible above */
+.tp-lglow{position:absolute;left:-16px;right:-16px;bottom:0;height:460px;pointer-events:none;opacity:0;background:radial-gradient(34% 62% at 86% 100%,rgba(141,139,255,.95),transparent 72%),radial-gradient(60% 46% at 40% 100%,rgba(91,212,255,.6),transparent 70%),radial-gradient(30% 40% at 100% 100%,rgba(230,124,240,.7),transparent 70%);filter:blur(8px);mix-blend-mode:screen}
+.tp-lift{position:relative;flex:1;display:flex;align-items:center;height:56px;padding:0 6px 0 16px;border-radius:16px;background:var(--gl2);box-shadow:inset 0 0 0 1px var(--ln),inset 0 1px 0 rgba(255,255,255,.08);font-size:13.5px;font-weight:700;color:var(--tx)}
+.tp-lift .tx{flex:1;margin-right:10px;white-space:nowrap;transition:color .25s}
+.tp-lift.ready .tx{color:#fff}
+.tp-lift .kn{position:relative;z-index:2;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--g1),var(--g2) 55%,var(--g3));color:#0B0E1C;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 4px rgba(0,0,0,.25),0 10px 24px -6px rgba(141,139,255,.6)}
+.tp-lift .kn .i{width:20px;height:20px;stroke-width:2.2;transition:opacity .2s}
+.tp-lift .kn .sp{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;border:2.5px solid rgba(11,14,28,.25);border-top-color:#0B0E1C;opacity:0}
+.tp-lift .kn.loading .i{opacity:0}
+.tp-lift .kn.loading .sp{opacity:1;animation:csSpin .7s linear infinite}
+.tp-lift .chv{position:absolute;right:20px;bottom:60px;display:flex;flex-direction:column;align-items:center;gap:0;transition:opacity .2s}
+.tp-lift .chv i{width:9px;height:9px;margin-top:-3px;border-left:2px solid var(--tx);border-top:2px solid var(--tx);transform:rotate(45deg);opacity:.2;animation:tpChv 1.6s ease-in-out infinite}
+.tp-lift .chv i:nth-child(2){animation-delay:.18s}
+.tp-lift.drag .chv{opacity:0}
+@keyframes tpChv{0%,100%{opacity:.15}40%{opacity:.75}}
 .tpm-row{display:flex;align-items:center;gap:12px;height:58px;padding:0 16px;border-radius:16px;background:var(--gl);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px var(--ln);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
 .tpm-row small{display:block;font-size:12px;color:var(--mu);font-weight:500}
 .tpm-row .bi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:800 16px/1 "Manrope",var(--f-body)}
@@ -1271,6 +1287,16 @@ html{background:var(--paper)}
 .gc-sel{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 6px 0 8px;border-radius:7px;box-shadow:inset 0 0 0 1px var(--ln);color:var(--mu);font-size:11px;font-weight:700;transition:background .3s,color .3s,box-shadow .3s}
 .gc-sel svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2}
 .gc-sel.on{background:var(--ac-s);color:var(--ac);box-shadow:none}
+.gc-sel{position:relative}
+.gc-sel svg{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.gc-sel.open svg{transform:rotate(180deg)}
+.gc-dd{position:absolute;left:-4px;bottom:calc(100% + 6px);z-index:6;display:flex;flex-direction:column;gap:2px;width:168px;padding:4px;border-radius:12px;background:var(--cd);box-shadow:inset 0 0 0 1px var(--ln),inset 0 1px 0 rgba(255,255,255,.06),0 2px 6px rgba(0,0,0,.18),0 18px 36px -10px rgba(0,0,0,.45);opacity:0;transform:translateY(6px) scale(.9,.6);transform-origin:20px 100%;pointer-events:none;transition:opacity .16s,transform .2s ease-in}
+.gc-sel.open .gc-dd{opacity:1;transform:none;transition:opacity .14s,transform .46s cubic-bezier(.3,1.45,.45,1)}
+.gc-dd i{display:flex;align-items:center;height:28px;padding:0 8px;border-radius:8px;font-style:normal;font-size:12px;font-weight:600;color:var(--tx);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s,background .15s}
+.gc-sel.open .gc-dd i{opacity:1;transform:none;transition:opacity .22s,transform .38s cubic-bezier(.3,1.4,.5,1),background .15s}
+.gc-sel.open .gc-dd i:nth-child(2){transition-delay:.03s}.gc-sel.open .gc-dd i:nth-child(3){transition-delay:.06s}.gc-sel.open .gc-dd i:nth-child(4){transition-delay:.09s}.gc-sel.open .gc-dd i:nth-child(5){transition-delay:.12s}
+.gc-dd i.hov{background:var(--ac-s);color:var(--ac)}
+.gc-dd em{margin-left:auto;font-style:normal;font-size:10px;font-weight:700;color:var(--mu)}
 .gc-ed .acts .bx-btn{height:26px;padding:0 10px;border-radius:8px;font-size:12px}
 .bx-tbl{width:100%;margin-top:12px;border-collapse:separate;border-spacing:0;font:inherit;font-size:13px;color:inherit}
 .bx-tbl td,.bx-tbl th{color:inherit;font-family:inherit}
@@ -2018,7 +2044,7 @@ html{background:var(--paper)}
 /* header with island nav */
 .lm-nav{position:absolute;left:0;right:0;top:0;height:72px;display:flex;align-items:center;gap:12px;padding:0 24px 0 28px;z-index:8}
 .lm-nav .sp{flex:1}
-.lm-isl{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:2px;padding:5px;border-radius:24px;background:rgba(22,18,26,.75);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--ln2),0 10px 30px -12px rgba(0,0,0,.8)}
+.lm-isl{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:2px;padding:5px;border-radius:24px;background:rgba(22,18,26,.75);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--ln2),inset 0 1px 0 rgba(255,255,255,.12),0 2px 4px -1px rgba(0,0,0,.55),0 14px 34px -12px rgba(0,0,0,.85)}
 .lm-ni{position:relative;display:flex;align-items:center;gap:8px;height:34px;padding:0 15px;border-radius:17px;font:600 14px/1 var(--H);color:var(--mu);white-space:nowrap;transition:color .3s,background .3s,box-shadow .3s}
 .lm-ni svg.i{width:18px;height:18px}
 .lm-ni.on{color:#fff;background:var(--grad);box-shadow:0 6px 18px -6px rgba(214,59,217,.9),inset 0 1px 0 rgba(255,255,255,.3)}
@@ -5012,11 +5038,11 @@ html{background:var(--paper)}
     clock: svgI('M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'), copy: svgI('M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75'), lock: svgI('M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z'),
     chev: svgI('M19.5 8.25l-7.5 7.5-7.5-7.5'), right: svgI('M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3'), warn: svgI('M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z'), card: svgI('M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z'),
     user: svgI('M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z'), phone: svgI('M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3'), clip: svgI('M8.25 7.5V6.108c0-1.135.845-2.098 1.976-2.192.373-.03.748-.057 1.123-.08M15.75 18H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08M15.75 18.75v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5A3.375 3.375 0 0 0 6.375 7.5H5.25m11.9-3.664A2.251 2.251 0 0 0 15 2.25h-1.5a2.251 2.251 0 0 0-2.15 1.586m5.8 0c.065.21.1.433.1.664v.75h-6V4.5c0-.231.035-.454.1-.664M6.75 7.5H4.875c-.621 0-1.125.504-1.125 1.125v12c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V16.5a9 9 0 0 0-9-9Z'),
-    check: svgI('M4.5 12.75l6 6 9-13.5'), dl: svgI('M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3')
+    check: svgI('M4.5 12.75l6 6 9-13.5'), up: svgI('M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18'), dl: svgI('M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3')
   };
   const tpChk = '<svg viewBox="0 0 24 24"><path d="M4.5 12.75l6 6 9-13.5"/></svg>';
   const tpAmt = () => `<div class="tp-glass tp-amt"><div class="top"><span class="tp-flag"><i></i>RU ${TPI.chev}</span><span class="tp-timer">${TPI.clock}<span data-a="timer">12:59</span></span></div>
-    <div class="v">2 573,00<small>₽</small></div><span class="tp-id">Заказ <b>№58213</b> · ID 1502902 ${TPI.copy}</span></div>`;
+    <div class="v">2 573<span class="dc">,00</span><small>₽</small></div><span class="tp-id">Заказ <b>№58213</b> · ID 1502902 ${TPI.copy}</span></div>`;
   const tpMerch = () => `<div class="tp-merch"><span>Оплата в <b>Green Parcel</b></span><span class="lg"><i></i>TrxPay</span></div>`;
   const tpWait = (txt) => `<div class="tp-glass tp-wait"><div class="tp-ring"><b data-a="wt">0:00</b></div><h4>Ожидаем ответ банка</h4><p>${txt}</p>
     <div class="tp-steps"><div class="ok" data-a="w1"><i>${tpChk}</i>Платёж отправлен</div><div class="run" data-a="w2"><i>${tpChk}</i>Банк подтверждает операцию</div><div data-a="w3"><i>${tpChk}</i>Зачисление продавцу</div></div></div>`;
@@ -5058,7 +5084,8 @@ html{background:var(--paper)}
         <div class="tpm-row"><span class="ic">${TPI.phone}</span><span><small>Телефон получателя</small>+7 900 000-00-00</span><span class="cp" data-a="cp">${TPI.copy}</span></div>
         <div class="tpm-row"><span class="ic">${TPI.user}</span><span><small>Получатель</small>Мерчант TrxPay</span></div>
         <div class="tp-imp"><h5><i>${TPI.warn}</i>Важно</h5><ul><li>Переводите только через Т-Банк</li><li>Ровно <b>2 573,00 ₽</b> одним платежом</li><li>Реквизиты действуют только для этого заказа</li></ul></div>
-        <div class="tpm-bot"><span class="tp-btn ghost">${TPI.clip}Чек</span><span class="tp-btn" data-a="paid"><span>Я оплатил</span><i class="sp"></i></span></div>
+        <i class="tp-lglow" data-a="lglow"></i>
+        <div class="tpm-bot"><span class="tp-btn ghost">${TPI.clip}Чек</span><span class="tp-lift" data-a="paid"><span class="tx" data-a="ltx">Потяните, если перевели</span><span class="chv"><i></i><i></i></span><span class="kn" data-a="lkn">${TPI.up}<i class="sp"></i></span></span></div>
       </div>
       <div class="tpm-v" data-v="wait">${tpAmt()}${tpWait('Проверяем поступление перевода. Обычно это занимает до 2 минут.')}</div>
       <div class="tpm-v" data-v="done" style="justify-content:center;padding-bottom:60px">${tpDone([['Банк','Т-Банк, СБП'],['Номер операции','TP-1502902']])}</div>
@@ -5095,7 +5122,9 @@ html{background:var(--paper)}
     const clear = () => {
       ['num','exp','cvc','nm'].forEach(k => { const e = d(k); e.classList.remove('focus'); e.querySelector('.val').textContent = ''; });
       d('mir').classList.remove('on');
-      all('pay').forEach(e => e.classList.remove('loading')); m('paid').classList.remove('loading');
+      all('pay').forEach(e => e.classList.remove('loading'));
+      m('paid').classList.remove('drag','ready'); m('lkn').classList.remove('loading'); m('ltx').textContent = 'Потяните, если перевели';
+      [m('lkn'), m('lglow')].forEach(e => e.getAnimations().forEach(x => x.cancel()));
       m('tbank').classList.remove('is-sel'); m('cp').classList.remove('done'); m('cp').innerHTML = TPI.copy; m('toast').classList.remove('on');
       stage.querySelectorAll('.tp-steps').forEach(s => { const [a,b,c] = s.children; a.className = 'ok'; b.className = 'run'; c.className = ''; });
     };
@@ -5107,6 +5136,25 @@ html{background:var(--paper)}
       await wait(stage, 900);
       st.children[2].className = 'ok';
       await wait(stage, 500);
+    };
+    /* «Я оплатил» is a lift: a deliberate pull, so nobody starts a bank check before transferring */
+    const lift = async () => {
+      const L = m('paid'), kn = m('lkn'), gl = m('lglow'), tp = M.querySelector('.sx-tap');
+      const p = K.pt(M, kn), H = 112, T = 1000*TEMPO, ease = 'cubic-bezier(.45,0,.2,1)';
+      tp.style.left = p.x + 'px'; tp.style.top = p.y + 'px';
+      tp.animate([{opacity:0, transform:'scale(.5)'},{opacity:1, transform:'scale(1)'}], {duration:220, fill:'forwards'});
+      kn.animate([{transform:'none'},{transform:'scale(.94)'}], {duration:180, fill:'forwards'});
+      await wait(stage, 320);
+      L.classList.add('drag');
+      kn.animate([{transform:'scale(.94)'},{transform:`translateY(-${H}px) scale(1.04)`}], {duration:T, easing:ease, fill:'forwards'});
+      tp.animate([{opacity:1, transform:'none'},{opacity:1, transform:`translateY(-${H}px)`}], {duration:T, easing:ease, fill:'forwards'});
+      gl.animate([{opacity:0, transform:'translateY(30%)'},{opacity:1, transform:'none'}], {duration:T, easing:ease, fill:'forwards'});
+      await wait(stage, T*.6); m('ltx').textContent = 'Отпустите, проверим'; L.classList.add('ready');
+      await wait(stage, T*.4 + 380);
+      tp.getAnimations().forEach(x => x.cancel());
+      tp.animate([{opacity:1, transform:`translateY(-${H}px)`},{opacity:0, transform:`translateY(-${H}px) scale(1.45)`}], {duration:320, easing:'ease-out'});
+      kn.animate([{transform:`translateY(-${H}px) scale(1.04)`},{transform:`translateY(-${H}px) scale(.92)`,offset:.35},{transform:`translateY(-${H}px)`}], {duration:420, easing:'cubic-bezier(.3,1.4,.5,1)', fill:'forwards'});
+      kn.classList.add('loading');
     };
     if (reduce){ reset(); return; }
     const desk = async () => {
@@ -5136,8 +5184,8 @@ html{background:var(--paper)}
       await wait(stage, 1800); m('toast').classList.remove('on');
       await wait(stage, 2400);
       sxStep(stage, 2);
-      const pd = m('paid'); K.tap(pd); K.ripple(pd); pd.classList.add('loading');
-      await wait(stage, 1000);
+      await lift();
+      await wait(stage, 700);
       await swap(M, '.tpm-v', 'wait');
       await waitPhase(M);
       sxStep(stage, 3);
@@ -5290,7 +5338,7 @@ html{background:var(--paper)}
             <div class="gc-slot" data-a="slot"><div class="gc-new" data-a="gnew"><span class="ic">${AI.img}</span>Загрузите дизайн<small style="font-size:12px">PNG или JPG, от 1200 × 760</small></div>
               <div class="gc-c gc-ed" data-a="ged"><div class="gc-up" data-a="gup">${AI.img}<img src="assets/gc-home.webp" alt=""><span class="gc-prog"><i data-a="gprog"></i></span></div>
                 <div class="bx-in" data-a="gname"><span class="val" data-ph="Название дизайна"></span><i class="car"></i></div>
-                <div class="mt"><span class="gc-sel" data-a="gocc"><span class="v">Повод</span><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg></span></div>
+                <div class="mt"><span class="gc-sel" data-a="gocc"><span class="v">Повод</span><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg><span class="gc-dd"><i>День рождения</i><i>Новый год</i><i>Свидание</i><i>Порадовать</i><i data-a="gonew">Новоселье<em>новый</em></i></span></span></div>
                 <div class="acts"><span class="bx-btn out">Отмена</span><span class="bx-btn pri" data-a="gadd"><span>Добавить</span><i class="sp"></i></span><span class="bx-sw" data-a="gsw"></span></div></div></div>
           </div>
         </div>
@@ -5481,7 +5529,7 @@ html{background:var(--paper)}
       a('ggrid').innerHTML = GCD.map(g=>gcCard(g)).join('') + SLOT;
       a('gnew').style.display = ''; a('ged').classList.remove('on');
       a('gup').classList.remove('done'); a('gprog').style.width = 0; a('gname').querySelector('.val').textContent = '';
-      a('gocc').classList.remove('on'); a('gocc').querySelector('.v').textContent = 'Повод'; a('gsw').classList.remove('on'); a('gadd').classList.remove('loading');
+      a('gocc').classList.remove('on','open'); a('gonew').classList.remove('hov'); a('gocc').querySelector('.v').textContent = 'Повод'; a('gsw').classList.remove('on'); a('gadd').classList.remove('loading');
       R.querySelectorAll('.gc-pane').forEach((p,i) => { p.style.display = i ? 'none' : ''; p.getAnimations().forEach(x => x.cancel()); });
       X.ul(a('gtabs'), 0);
       const tb = a('otb'); [...tb.children].sort((x,y) => x.dataset.i - y.dataset.i).forEach(r => { r.style.transform = ''; r.classList.remove('lift'); tb.appendChild(r); });
@@ -5504,7 +5552,12 @@ html{background:var(--paper)}
       await wait(stage, 700);
       const nm = a('gname'); await click(nm, {press:false}); nm.classList.add('focus');
       await X.type(nm, 'С новосельем', 85); nm.classList.remove('focus');
-      await click(a('gocc'), {press:false}); a('gocc').classList.add('on'); a('gocc').querySelector('.v').textContent = 'Новоселье';
+      await click(a('gocc'), {press:false}); a('gocc').classList.add('open');
+      await wait(stage, 380);
+      const gn = a('gonew'); await X.K.move(gn, 560); gn.classList.add('hov');
+      await wait(stage, 200); await click(gn, {press:false, ms:90});
+      a('gocc').classList.remove('open'); a('gocc').classList.add('on'); a('gocc').querySelector('.v').textContent = 'Новоселье';
+      await wait(stage, 200);
       await wait(stage, 300);
       await click(a('gsw'), {press:false}); a('gsw').classList.add('on');
       await wait(stage, 400);
