@@ -979,8 +979,8 @@ html{background:var(--paper)}
 .tp-det div{display:flex;justify-content:space-between;height:40px;align-items:center;font-size:14px}
 .tp-det span{color:var(--mu)}
 .tp-det b{font-weight:700;font-variant-numeric:tabular-nums}
-.tp-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tp-2 .tp-btn{height:52px;font-size:15px}
+.tp-2{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.tp-2 .tp-btn{height:52px;padding:0 18px;font-size:15px;white-space:nowrap}
 .tp-cur{position:absolute;left:0;top:0;z-index:60;width:22px;pointer-events:none}
 /* mobile */
 .tp-m{width:390px;height:844px}
@@ -1008,21 +1008,16 @@ html{background:var(--paper)}
 .tpm-bot{position:absolute;left:16px;right:16px;bottom:34px;display:flex;gap:10px}
 .tpm-bot .tp-btn{flex:1;height:56px}
 .tpm-bot .tp-btn.ghost{flex:0 0 100px}
-/* lift to confirm: knob rises out of the bar, glow follows; amount stays visible above */
-.tp-lglow{position:absolute;left:-16px;right:-16px;bottom:0;height:460px;pointer-events:none;opacity:0;background:radial-gradient(34% 62% at 86% 100%,rgba(141,139,255,.95),transparent 72%),radial-gradient(60% 46% at 40% 100%,rgba(91,212,255,.6),transparent 70%),radial-gradient(30% 40% at 100% 100%,rgba(230,124,240,.7),transparent 70%);filter:blur(8px);mix-blend-mode:screen}
-.tp-lift{position:relative;flex:1;display:flex;align-items:center;height:56px;padding:0 6px 0 16px;border-radius:16px;background:var(--gl2);box-shadow:inset 0 0 0 1px var(--ln),inset 0 1px 0 rgba(255,255,255,.08);font-size:13.5px;font-weight:700;color:var(--tx)}
-.tp-lift .tx{flex:1;margin-right:10px;white-space:nowrap;transition:color .25s}
-.tp-lift.ready .tx{color:#fff}
-.tp-lift .kn{position:relative;z-index:2;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--g1),var(--g2) 55%,var(--g3));color:#0B0E1C;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 4px rgba(0,0,0,.25),0 10px 24px -6px rgba(141,139,255,.6)}
+/* slide to confirm: the knob runs to the end of the bar, a gradient fill follows it */
+.tp-lift{position:relative;flex:1;display:flex;align-items:center;height:56px;padding:0 6px;border-radius:16px;background:var(--gl2);box-shadow:inset 0 0 0 1px var(--ln),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden;font-size:13.5px;font-weight:700}
+.tp-lift .fl{position:absolute;left:6px;top:6px;bottom:6px;width:44px;border-radius:10px;background:linear-gradient(90deg,var(--g1),var(--g2) 55%,var(--g3));opacity:0}
+.tp-lift .tx{flex:1;text-align:center;white-space:nowrap;background:linear-gradient(90deg,var(--mu) 0 38%,#fff 50%,var(--mu) 62% 100%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tpShim 2.6s linear infinite}
+@keyframes tpShim{from{background-position:100% 0}to{background-position:0 0}}
+.tp-lift .kn{position:relative;z-index:2;display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--g1),var(--g2) 55%,var(--g3));color:#0B0E1C;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 4px rgba(0,0,0,.25),0 8px 20px -6px rgba(141,139,255,.6)}
 .tp-lift .kn .i{width:20px;height:20px;stroke-width:2.2;transition:opacity .2s}
 .tp-lift .kn .sp{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;border:2.5px solid rgba(11,14,28,.25);border-top-color:#0B0E1C;opacity:0}
 .tp-lift .kn.loading .i{opacity:0}
 .tp-lift .kn.loading .sp{opacity:1;animation:csSpin .7s linear infinite}
-.tp-lift .chv{position:absolute;right:20px;bottom:60px;display:flex;flex-direction:column;align-items:center;gap:0;transition:opacity .2s}
-.tp-lift .chv i{width:9px;height:9px;margin-top:-3px;border-left:2px solid var(--tx);border-top:2px solid var(--tx);transform:rotate(45deg);opacity:.2;animation:tpChv 1.6s ease-in-out infinite}
-.tp-lift .chv i:nth-child(2){animation-delay:.18s}
-.tp-lift.drag .chv{opacity:0}
-@keyframes tpChv{0%,100%{opacity:.15}40%{opacity:.75}}
 .tpm-row{display:flex;align-items:center;gap:12px;height:58px;padding:0 16px;border-radius:16px;background:var(--gl);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px var(--ln);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
 .tpm-row small{display:block;font-size:12px;color:var(--mu);font-weight:500}
 .tpm-row .bi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:800 16px/1 "Manrope",var(--f-body)}
@@ -1297,6 +1292,7 @@ html{background:var(--paper)}
 .gc-sel.open .gc-dd i:nth-child(2){transition-delay:.03s}.gc-sel.open .gc-dd i:nth-child(3){transition-delay:.06s}.gc-sel.open .gc-dd i:nth-child(4){transition-delay:.09s}.gc-sel.open .gc-dd i:nth-child(5){transition-delay:.12s}
 .gc-dd i.hov{background:var(--ac-s);color:var(--ac)}
 .gc-dd em{margin-left:auto;font-style:normal;font-size:10px;font-weight:700;color:var(--mu)}
+.gc-ed .acts{gap:8px}
 .gc-ed .acts .bx-btn{height:26px;padding:0 10px;border-radius:8px;font-size:12px}
 .bx-tbl{width:100%;margin-top:12px;border-collapse:separate;border-spacing:0;font:inherit;font-size:13px;color:inherit}
 .bx-tbl td,.bx-tbl th{color:inherit;font-family:inherit}
@@ -5038,7 +5034,7 @@ html{background:var(--paper)}
     clock: svgI('M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'), copy: svgI('M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75'), lock: svgI('M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z'),
     chev: svgI('M19.5 8.25l-7.5 7.5-7.5-7.5'), right: svgI('M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3'), warn: svgI('M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z'), card: svgI('M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z'),
     user: svgI('M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z'), phone: svgI('M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3'), clip: svgI('M8.25 7.5V6.108c0-1.135.845-2.098 1.976-2.192.373-.03.748-.057 1.123-.08M15.75 18H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08M15.75 18.75v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5A3.375 3.375 0 0 0 6.375 7.5H5.25m11.9-3.664A2.251 2.251 0 0 0 15 2.25h-1.5a2.251 2.251 0 0 0-2.15 1.586m5.8 0c.065.21.1.433.1.664v.75h-6V4.5c0-.231.035-.454.1-.664M6.75 7.5H4.875c-.621 0-1.125.504-1.125 1.125v12c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V16.5a9 9 0 0 0-9-9Z'),
-    check: svgI('M4.5 12.75l6 6 9-13.5'), up: svgI('M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18'), dl: svgI('M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3')
+    check: svgI('M4.5 12.75l6 6 9-13.5'), dl: svgI('M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3')
   };
   const tpChk = '<svg viewBox="0 0 24 24"><path d="M4.5 12.75l6 6 9-13.5"/></svg>';
   const tpAmt = () => `<div class="tp-glass tp-amt"><div class="top"><span class="tp-flag"><i></i>RU ${TPI.chev}</span><span class="tp-timer">${TPI.clock}<span data-a="timer">12:59</span></span></div>
@@ -5084,8 +5080,7 @@ html{background:var(--paper)}
         <div class="tpm-row"><span class="ic">${TPI.phone}</span><span><small>Телефон получателя</small>+7 900 000-00-00</span><span class="cp" data-a="cp">${TPI.copy}</span></div>
         <div class="tpm-row"><span class="ic">${TPI.user}</span><span><small>Получатель</small>Мерчант TrxPay</span></div>
         <div class="tp-imp"><h5><i>${TPI.warn}</i>Важно</h5><ul><li>Переводите только через Т-Банк</li><li>Ровно <b>2 573,00 ₽</b> одним платежом</li><li>Реквизиты действуют только для этого заказа</li></ul></div>
-        <i class="tp-lglow" data-a="lglow"></i>
-        <div class="tpm-bot"><span class="tp-btn ghost">${TPI.clip}Чек</span><span class="tp-lift" data-a="paid"><span class="tx" data-a="ltx">Потяните, если перевели</span><span class="chv"><i></i><i></i></span><span class="kn" data-a="lkn">${TPI.up}<i class="sp"></i></span></span></div>
+        <div class="tpm-bot"><span class="tp-btn ghost">${TPI.clip}Чек</span><span class="tp-lift" data-a="paid"><i class="fl" data-a="lfl"></i><span class="kn" data-a="lkn">${TPI.right}<i class="sp"></i></span><span class="tx" data-a="ltx">Сдвиньте, если перевели</span></span></div>
       </div>
       <div class="tpm-v" data-v="wait">${tpAmt()}${tpWait('Проверяем поступление перевода. Обычно это занимает до 2 минут.')}</div>
       <div class="tpm-v" data-v="done" style="justify-content:center;padding-bottom:60px">${tpDone([['Банк','Т-Банк, СБП'],['Номер операции','TP-1502902']])}</div>
@@ -5123,8 +5118,8 @@ html{background:var(--paper)}
       ['num','exp','cvc','nm'].forEach(k => { const e = d(k); e.classList.remove('focus'); e.querySelector('.val').textContent = ''; });
       d('mir').classList.remove('on');
       all('pay').forEach(e => e.classList.remove('loading'));
-      m('paid').classList.remove('drag','ready'); m('lkn').classList.remove('loading'); m('ltx').textContent = 'Потяните, если перевели';
-      [m('lkn'), m('lglow')].forEach(e => e.getAnimations().forEach(x => x.cancel()));
+      m('lkn').classList.remove('loading');
+      [m('lkn'), m('lfl'), m('ltx')].forEach(e => e.getAnimations().forEach(x => x.cancel()));
       m('tbank').classList.remove('is-sel'); m('cp').classList.remove('done'); m('cp').innerHTML = TPI.copy; m('toast').classList.remove('on');
       stage.querySelectorAll('.tp-steps').forEach(s => { const [a,b,c] = s.children; a.className = 'ok'; b.className = 'run'; c.className = ''; });
     };
@@ -5137,23 +5132,21 @@ html{background:var(--paper)}
       st.children[2].className = 'ok';
       await wait(stage, 500);
     };
-    /* «Я оплатил» is a lift: a deliberate pull, so nobody starts a bank check before transferring */
+    /* «Я оплатил» is a slide: a deliberate move, so nobody starts a bank check before transferring */
     const lift = async () => {
-      const L = m('paid'), kn = m('lkn'), gl = m('lglow'), tp = M.querySelector('.sx-tap');
-      const p = K.pt(M, kn), H = 112, T = 1000*TEMPO, ease = 'cubic-bezier(.45,0,.2,1)';
+      const L = m('paid'), kn = m('lkn'), fl = m('lfl'), tp = M.querySelector('.sx-tap');
+      const p = K.pt(M, kn), X = L.offsetWidth - 12 - kn.offsetWidth, T = 900*TEMPO, ease = 'cubic-bezier(.5,0,.2,1)';
       tp.style.left = p.x + 'px'; tp.style.top = p.y + 'px';
       tp.animate([{opacity:0, transform:'scale(.5)'},{opacity:1, transform:'scale(1)'}], {duration:220, fill:'forwards'});
       kn.animate([{transform:'none'},{transform:'scale(.94)'}], {duration:180, fill:'forwards'});
       await wait(stage, 320);
-      L.classList.add('drag');
-      kn.animate([{transform:'scale(.94)'},{transform:`translateY(-${H}px) scale(1.04)`}], {duration:T, easing:ease, fill:'forwards'});
-      tp.animate([{opacity:1, transform:'none'},{opacity:1, transform:`translateY(-${H}px)`}], {duration:T, easing:ease, fill:'forwards'});
-      gl.animate([{opacity:0, transform:'translateY(30%)'},{opacity:1, transform:'none'}], {duration:T, easing:ease, fill:'forwards'});
-      await wait(stage, T*.6); m('ltx').textContent = 'Отпустите, проверим'; L.classList.add('ready');
-      await wait(stage, T*.4 + 380);
+      kn.animate([{transform:'scale(.94)'},{transform:`translateX(${X}px)`}], {duration:T, easing:ease, fill:'forwards'});
+      fl.animate([{width:'44px', opacity:.2},{width:`${X + 44}px`, opacity:.5}], {duration:T, easing:ease, fill:'forwards'});
+      m('ltx').animate([{opacity:1},{opacity:0}], {duration:T*.45, fill:'forwards'});
+      tp.animate([{opacity:1, transform:'none'},{opacity:1, transform:`translateX(${X}px)`}], {duration:T, easing:ease, fill:'forwards'});
+      await wait(stage, T + 160);
       tp.getAnimations().forEach(x => x.cancel());
-      tp.animate([{opacity:1, transform:`translateY(-${H}px)`},{opacity:0, transform:`translateY(-${H}px) scale(1.45)`}], {duration:320, easing:'ease-out'});
-      kn.animate([{transform:`translateY(-${H}px) scale(1.04)`},{transform:`translateY(-${H}px) scale(.92)`,offset:.35},{transform:`translateY(-${H}px)`}], {duration:420, easing:'cubic-bezier(.3,1.4,.5,1)', fill:'forwards'});
+      tp.animate([{opacity:1, transform:`translateX(${X}px)`},{opacity:0, transform:`translateX(${X}px) scale(1.45)`}], {duration:320, easing:'ease-out'});
       kn.classList.add('loading');
     };
     if (reduce){ reset(); return; }
@@ -5601,13 +5594,7 @@ html{background:var(--paper)}
       await wait(stage, 700);
       await click(a('v25'), {press:false}); a('v25').classList.remove('on'); a('vseg').classList.add('dim'); a('vlg').classList.add('dim');
       await wait(stage, 600);
-      await click(a('addval'));
-      a('vnew').style.display = ''; a('vnew').animate([{opacity:0, transform:'translateY(-6px)'},{opacity:1, transform:'none'}], {duration:400});
-      await X.type(a('vin'), '300', 180);
-      await wait(stage, 500);
-      a('vnew').children[0].innerHTML = '<b style="font-weight:700">300 BYN</b>'; a('vnew').classList.add('fresh');
-      await X.toast('Номинал добавлен');
-      await wait(stage, 600);
+      await wait(stage, 1400);
       await click(a('gt0'), {press:false});
       reset();
       await done(R.querySelector('.gc-pane').animate([{opacity:0, transform:'translateY(12px)'},{opacity:1, transform:'none'}], {duration:480*TEMPO, easing:'cubic-bezier(.2,.8,.2,1)'}));
