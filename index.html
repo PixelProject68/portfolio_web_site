@@ -2644,10 +2644,9 @@ html{background:var(--paper)}
 .lm-nxt div em{color:var(--mu)}
 .lm-trk .nd.d{background:var(--mg);color:#fff}
 /* Lumo carousels: long soft glide; the tapped card dips under the finger */
-/* real slide: soft start and soft landing, the cards swap layers exactly halfway (z-index rides the same curve), so the next card slides out from behind instead of popping on top */
-.lm-fc,.lm-pst{--CF:cubic-bezier(.5,.05,.2,1);transition:transform 1s var(--CF),filter 1s var(--CF),opacity .8s var(--CF),box-shadow 1s var(--CF),z-index 1s var(--CF)}
-.lm-fc .cap{opacity:0;transform:translateX(-14px);transition:opacity .2s,transform .3s var(--E)}
-.lm-fc[data-r="0"] .cap{opacity:1;transform:none;transition:opacity .45s .62s,transform .7s .62s var(--E)}
+/* one continuous track: JS moves a single position, every card's place is computed from it each frame (flowSet/flowGo), so CSS only eases the ring */
+.lm-fc,.lm-pst{transition:box-shadow .45s var(--E)!important;will-change:transform}
+.lm-fc .cap{transition:none!important}
 .lm-fc img,.lm-pst img{transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
 .lm-fc.prs img,.lm-pst.prs img{transform:scale(.93);transition-duration:.16s}
 .lm-q .ic .mk{background:#fff;color:#120D16}
@@ -6701,17 +6700,58 @@ ${S(p+'el',130,100.89,.606,-.796,7,'#fff',.22)}${S(p+'er',390,100.89,-.606,-.796
       el.classList.add('prs'); setTimeout(() => el.classList.remove('prs'), 200*TEMPO);
       flowSet(R, a, sel, +el.dataset.i);
     };
-    function flowSet(R, a, sel, idx){
-      const box = q(R, a); if (!box) return;
-      const cards = [...box.querySelectorAll(sel)], n = cards.length, half = Math.floor(n/2);
+    /* coverflow as one track: `pos` is a float, each card sits at offset o = i − pos (wrapped),
+       its transform is interpolated from the resting places below, so all cards slide together,
+       the far card comes in from behind the edge, and a swipe can hold the track between two cards */
+    const FLOW = {   // per |o| = 0,1,2,…: x px, z px, rotateY deg, brightness, opacity
+      'd-flow':  [[0,0,0,1,1],[380,-240,42,.85,1],[620,-520,52,.62,.9],[800,-800,58,.4,0]],
+      'm-flow':  [[0,0,0,1,1],[158,-180,42,.85,1],[250,-360,50,.6,0],[330,-520,56,.4,0]],
+      'd-pflow': [[0,0,0,1,1],[196,-140,30,.6,1],[360,-300,38,.45,1],[500,-470,44,.32,.8],[620,-640,48,.25,0]],
+      'm-pflow': [[0,0,0,1,1],[118,-120,34,.6,1],[210,-260,40,.45,0],[290,-400,44,.32,0]]
+    };
+    const flowBox = (R, a, sel) => { const box = q(R, a); if (box && !box._cards){ box._cards = [...box.querySelectorAll(sel)]; box._spec = FLOW[(R.classList.contains('lm-m') ? 'm-' : 'd-') + a]; box._a = a; box._R = R; } return box; };
+    const flowPaint = box => {
+      const cards = box._cards, n = cards.length, T = box._spec, pos = box._pos;
       cards.forEach(el => {
-        let r = (+el.dataset.i - idx + n) % n; if (r > half) r -= n;
-        const was = el.dataset.r == null ? r : +el.dataset.r;
-        if (Math.abs(r - was) > 2){ el.style.transition = 'none'; el.style.opacity = '0'; el.dataset.r = r; void el.offsetWidth; el.style.transition = ''; el.style.opacity = ''; }
-        else el.dataset.r = r;
+        let o = ((+el.dataset.i - pos) % n + n) % n; if (o >= n/2) o -= n;
+        const ao = Math.abs(o), k = Math.min(Math.floor(ao), T.length - 2), f = Math.min(ao - k, 1), A = T[k], B = T[k+1], L = j => A[j] + (B[j] - A[j])*f, sg = o < 0 ? -1 : 1;
+        const edge = Math.max(0, Math.min(1, (n/2 - ao)*2));   // fades out right before it wraps to the other side
+        el.style.transform = `translateX(${(sg*L(0)).toFixed(1)}px) translateZ(${L(1).toFixed(1)}px) rotateY(${(-sg*L(2)).toFixed(2)}deg)`;
+        el.style.filter = `brightness(${L(3).toFixed(3)})`;
+        el.style.opacity = (L(4)*edge).toFixed(3);
+        el.style.zIndex = Math.round(100 - ao*10);
+        const r = Math.round(o); if (el.dataset.r != r) el.dataset.r = r;
+        const cap = el.querySelector('.cap'); if (cap){ cap.style.opacity = Math.max(0, 1 - ao*2.6).toFixed(3); cap.style.transform = `translateX(${(-o*46).toFixed(1)}px)`; }
       });
-      const dots = q(R, 'dots'); if (dots && a === 'flow') [...dots.children].forEach((d, i) => d.classList.toggle('on', i === idx));
+    };
+    const bez = (x1, y1, x2, y2) => t => { let u = t; for (let i = 0; i < 6; i++){ const x = 3*x1*u*(1-u)**2 + 3*x2*u*u*(1-u) + u**3 - t, d = 3*x1*(1-u)**2 + 6*(x2-x1)*u*(1-u) + 3*(1-x2)*u*u; if (Math.abs(d) < 1e-6) break; u = Math.min(1, Math.max(0, u - x/d)); } return 3*y1*u*(1-u)**2 + 3*y2*u*u*(1-u) + u**3; };
+    const FLOW_E = bez(.3,.08,.12,1);
+    function flowGo(box, to, ms, ease = FLOW_E){
+      cancelAnimationFrame(box._raf); const from = box._pos, t0 = performance.now();
+      return new Promise(res => { const step = now => { const t = Math.min(1, (now - t0)/ms); box._pos = from + (to - from)*ease(t); flowPaint(box); if (t < 1) box._raf = requestAnimationFrame(step); else res(); }; box._raf = requestAnimationFrame(step); });
     }
+    const flowDots = (box, idx) => { const dots = q(box._R, 'dots'); if (dots && box._a === 'flow') [...dots.children].forEach((d, i) => d.classList.toggle('on', i === idx)); };
+    function flowSet(R, a, sel, idx){
+      const box = flowBox(R, a, sel); if (!box) return;
+      const n = box._cards.length; flowDots(box, idx);
+      if (box._pos == null || R.classList.contains('lm-fast')){ cancelAnimationFrame(box._raf); box._pos = idx; flowPaint(box); return; }
+      let d = ((idx - box._pos) % n + n) % n; if (d > n/2) d -= n;
+      if (Math.abs(d) < .001) return;
+      return flowGo(box, box._pos + d, 620 + 300*Math.min(Math.abs(d), 3));
+    }
+    /* mobile: the finger lands on the centre card, drags the track, lets go, the track settles on the next card */
+    const flowSwipe = async (c, R, a, sel, dir, ms) => {
+      await c.w(ms); const box = flowBox(R, a, sel); if (!box) return;
+      const n = box._cards.length, to = Math.round(box._pos) + dir, idx = (to % n + n) % n;
+      if (c.fast){ flowSet(R, a, sel, idx); return; }
+      const t = R.querySelector('.sx-tap'), cen = box._cards.find(el => el.dataset.r == 0), p = K.pt(R, cen), px = box._spec[1][0];
+      const D1 = 420, dx = -dir*px*.55;
+      if (t){ t.style.left = (p.x + dir*40) + 'px'; t.style.top = p.y + 'px'; t.animate([{opacity:0, transform:'translateX(0) scale(.6)'},{opacity:1, transform:'translateX(0) scale(1)', offset:.2},{opacity:1, transform:`translateX(${dx}px) scale(1)`, offset:.8},{opacity:0, transform:`translateX(${dx*1.1}px) scale(.85)`}], {duration:D1/.8, easing:'linear'}); }
+      await wait(stage, D1*.2);
+      await flowGo(box, box._pos + dir*.55, D1*.6, bez(.45,0,.85,.7));   // the track follows the finger
+      flowDots(box, idx);
+      await flowGo(box, to, 620, bez(.15,.55,.2,1));   // released: it keeps the speed and settles
+    };
     // step navigation outside the screens
     const nav = document.createElement('div');
     nav.className = 'lm-steps';
@@ -6849,9 +6889,9 @@ ${S(p+'el',130,100.89,.606,-.796,7,'#fff',.22)}${S(p+'er',390,100.89,-.606,-.796
       };
       const m = async () => {
         await c.w(1300);
-        await flowTap(c, M, 'flow', '.lm-fc', 1, 0, true); await c.w(1250);
-        await flowTap(c, M, 'flow', '.lm-fc', 1, 200, true); await c.w(1250);
-        await flowTap(c, M, 'flow', '.lm-fc', -1, 200, true); await c.w(900);
+        await flowSwipe(c, M, 'flow', '.lm-fc', 1, 0); await c.w(1000);
+        await flowSwipe(c, M, 'flow', '.lm-fc', 1, 200); await c.w(1000);
+        await flowSwipe(c, M, 'flow', '.lm-fc', -1, 200); await c.w(700);
         const row = q(M, 'row'); await c.tap(row.children[2], 200); expand(M, row.children[2]); row.style.transform = 'translateX(-200px)'; await c.w(1900);
         await c.scroll(M, 'sc-explore', 560, 1100); await c.w(900);
         await c.tap(q(M, 'cc-c1').querySelector('.go'), 600);
@@ -6923,8 +6963,8 @@ ${S(p+'el',130,100.89,.606,-.796,7,'#fff',.22)}${S(p+'er',390,100.89,-.606,-.796
       };
       const m = async () => {
         await c.view(M, 'gen', 'push'); await c.w(1500);
-        await flowTap(c, M, 'pflow', '.lm-pst', -1, 200, true); await c.w(1150);
-        await flowTap(c, M, 'pflow', '.lm-pst', -1, 200, true); await c.w(500); pick(M); await c.w(1300);
+        await flowSwipe(c, M, 'pflow', '.lm-pst', -1, 200); await c.w(900);
+        await flowSwipe(c, M, 'pflow', '.lm-pst', -1, 200); await c.w(400); pick(M); await c.w(1300);
         await c.tap(q(M, 'gin'), 300); q(M, 'gin').classList.add('foc');
         await c.type(q(M, 'ginT'), 'coral swimsuit, sunset pier', 46);
         q(M, 'gin').classList.remove('foc');
