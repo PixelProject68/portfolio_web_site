@@ -2644,7 +2644,10 @@ html{background:var(--paper)}
 .lm-nxt div em{color:var(--mu)}
 .lm-trk .nd.d{background:var(--mg);color:#fff}
 /* Lumo carousels: long soft glide; the tapped card dips under the finger */
-.lm-fc,.lm-pst{transition:transform 1.05s cubic-bezier(.22,.9,.24,1),filter 1.05s cubic-bezier(.22,.9,.24,1),opacity .9s,box-shadow .9s}
+/* real slide: soft start and soft landing, the cards swap layers exactly halfway (z-index rides the same curve), so the next card slides out from behind instead of popping on top */
+.lm-fc,.lm-pst{--CF:cubic-bezier(.5,.05,.2,1);transition:transform 1s var(--CF),filter 1s var(--CF),opacity .8s var(--CF),box-shadow 1s var(--CF),z-index 1s var(--CF)}
+.lm-fc .cap{opacity:0;transform:translateX(-14px);transition:opacity .2s,transform .3s var(--E)}
+.lm-fc[data-r="0"] .cap{opacity:1;transform:none;transition:opacity .45s .62s,transform .7s .62s var(--E)}
 .lm-fc img,.lm-pst img{transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
 .lm-fc.prs img,.lm-pst.prs img{transform:scale(.93);transition-duration:.16s}
 .lm-q .ic .mk{background:#fff;color:#120D16}
