@@ -63,6 +63,12 @@ h1 em{font-style:normal;font-weight:200;letter-spacing:-.05em;background:linear-
 .hint svg{width:18px;height:18px;flex:none}
 .stage{display:flex;justify-content:center;align-items:center;position:relative}
 .stage:before{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(53,80,255,.45),rgba(123,77,255,.15) 45%,transparent 70%);filter:blur(30px)}
+.stage>[data-flow]{z-index:1}
+.stage>[data-flow] .dev{box-shadow:inset 0 0 0 1.5px #474B55,inset 0 0 0 4px #14161B,0 0 0 1px #2A2D34,0 60px 120px -30px rgba(0,0,0,.8),0 30px 80px -40px rgba(53,80,255,.6),0 0 64px 6px rgba(3,4,10,.7)}
+.wing{position:absolute;left:50%;top:50%;z-index:0;pointer-events:none;opacity:0;transform:translate(-50%,-50%) translate(var(--x0,0px),var(--y,0px)) scale(.92);transition:transform 1.4s var(--ease),opacity 1.1s var(--ease)}
+.stage.out .wing{opacity:1;transform:translate(-50%,-50%) translate(var(--x,0px),var(--y,0px)) rotate(var(--r,0deg))}
+.wing .dev{filter:brightness(.58) saturate(.9)}
+.stage.nowing .wing{display:none}
 
 /* device */
 .fit{position:relative;flex:none}
@@ -258,6 +264,7 @@ h2 em{font-style:normal;font-weight:200}
 
 @media (max-width:900px){
   .hero{grid-template-columns:1fr;min-height:0;padding-top:12px;gap:40px}
+  .wing{display:none}
   .sh2{grid-template-columns:1fr}
   .trio{grid-template-columns:1fr;gap:72px}
   .how{grid-template-columns:1fr}.fix{grid-template-columns:1fr}.flow div{border-radius:20px}
@@ -289,7 +296,7 @@ h2 em{font-style:normal;font-weight:200}
       </div>
       <p class="hint"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 1.5a.75.75 0 0 1 .75.75V4.5a.75.75 0 0 1-1.5 0V2.25A.75.75 0 0 1 12 1.5ZM5.636 4.136a.75.75 0 0 1 1.06 0l1.592 1.591a.75.75 0 0 1-1.061 1.06l-1.591-1.59a.75.75 0 0 1 0-1.061Zm12.728 0a.75.75 0 0 1 0 1.06l-1.591 1.592a.75.75 0 0 1-1.06-1.061l1.59-1.591a.75.75 0 0 1 1.061 0Zm-6.816 4.496a.75.75 0 0 1 .82.311l5.228 7.917a.75.75 0 0 1-.777 1.148l-2.097-.43 1.045 3.9a.75.75 0 0 1-1.45.388l-1.044-3.899-1.601 1.42a.75.75 0 0 1-1.247-.606l.569-9.47a.75.75 0 0 1 .554-.68ZM3 10.5a.75.75 0 0 1 .75-.75H6a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 10.5Zm14.25 0a.75.75 0 0 1 .75-.75h2.25a.75.75 0 0 1 0 1.5H18a.75.75 0 0 1-.75-.75Zm-8.962 3.712a.75.75 0 0 1 0 1.061l-1.591 1.591a.75.75 0 1 1-1.061-1.06l1.591-1.592a.75.75 0 0 1 1.06 0Z"/></svg>Нажмите «Начало сна», а утром удерживайте кнопку, чтобы проснуться</p>
     </div>
-    <div class="stage"><div class="fit" data-h=".84" data-flow></div></div>
+    <div class="stage"><div class="fit" data-h=".84" data-flow></div><div class="wing" data-wing aria-hidden="true" inert></div><div class="wing" data-wing aria-hidden="true" inert></div></div>
   </section>
 
   <section class="wrap" id="screens">
@@ -472,10 +479,26 @@ function fit(host){const ph=host.closest('.stage,.col');const vh=innerHeight;let
  const k=w/384;host.style.width=w+'px';host.style.height=824*k+'px';host.querySelector('.dev').style.transform=`scale(${k})`;}
 
 const flows=[];
+// hero wings: smaller phones on both sides, always the two screens the live phone is not showing
+const wings=[...document.querySelectorAll('[data-wing]')].map(host=>{const scr=device(host);scr.innerHTML=S1()+S2()+S3();
+ const els=[...scr.querySelectorAll('.sc')],c=[ctl1(els[0]),ctl2(els[1]),ctl3(els[2])];let cur=-1;
+ return{host,show(i){if(i===cur)return;if(cur>=0){els[cur].classList.remove('on');c[cur].leave();}cur=i;els[i].classList.add('on');c[i].enter();}};});
+let wingsOn=false;
+const syncWings=i=>{if(!wings.length)return;const o=[0,1,2].filter(x=>x!==i);
+ wings.forEach((g,k)=>setTimeout(()=>g.show(o[k]),wingsOn?180+k*160:0));
+ if(!wingsOn){wingsOn=true;setTimeout(()=>wings[0].host.parentNode.classList.add('out'),450);}};
+const WK=.74,WR=6*Math.PI/180;
+function fitWings(){if(!wings.length)return;const st=wings[0].host.parentNode,main=st.querySelector('[data-flow]');
+ const w=main.offsetWidth,h=main.offsetHeight,W=st.clientWidth,sw=w*WK,sh=sw*824/384;
+ const half=sw/2*Math.cos(WR)+sh/2*Math.sin(WR); // half-width of a tilted wing
+ const d=Math.min(w/2+sw*.06,W/2+12-half); // centre offset, the wing never leaves the column by more than 12px
+ const off=innerWidth<=900||d+sw/2-w/2<sw*.3;st.classList.toggle('nowing',off);if(off)return;
+ wings.forEach((g,k)=>{const s=k?1:-1,hs=g.host.style;hs.width=sw+'px';hs.height=sh+'px';g.host.querySelector('.dev').style.transform=`scale(${sw/384})`;
+  hs.setProperty('--x',s*d+'px');hs.setProperty('--x0',s*d*.2+'px');hs.setProperty('--y',Math.round(h*.04)+'px');hs.setProperty('--r',s*6+'deg');});}
 // hero: full interactive flow
 document.querySelectorAll('[data-flow]').forEach(host=>{const scr=device(host);scr.innerHTML=S1()+S2()+S3();
  const [e1,e2,e3]=scr.querySelectorAll('.sc');const c=[ctl1(e1),ctl2(e2),ctl3(e3)];const els=[e1,e2,e3];let cur=-1,auto=true,at;
- const go=i=>{if(cur>=0){els[cur].classList.remove('on');c[cur].leave();}cur=i;els[i].classList.add('on');c[i].enter();schedule();};
+ const go=i=>{if(cur>=0){els[cur].classList.remove('on');c[cur].leave();}cur=i;els[i].classList.add('on');c[i].enter();schedule();syncWings(i);};
  const schedule=()=>{clearTimeout(at);if(!auto)return;at=setTimeout(()=>{if(cur===0){const b=e1.querySelector('[data-go]');b.classList.add('press');setTimeout(()=>{b.classList.remove('press');go(1);},260);}else if(cur===1){c[1].autoHold();}else go(0);},cur===0?4200:cur===1?9000:8000);};
  e1.querySelector('[data-go]').addEventListener('click',()=>{auto=false;go(1);});
  e2.addEventListener('wake',()=>go(2));
@@ -491,7 +514,7 @@ document.querySelectorAll('[data-screen]').forEach(host=>{const scr=device(host)
  if(n===2){const hb=el.querySelector('[data-hold]');el.addEventListener('wake',()=>{});}
  const io=new IntersectionObserver(es=>es.forEach(en=>{clearInterval(iv);if(en.isIntersecting){ct.enter();if(n!==2)iv=setInterval(()=>ct.enter(),n===1?6000:9000);}else ct.leave();}),{threshold:.25});io.observe(host);
 });
-const all=document.querySelectorAll('.fit');const refit=()=>all.forEach(fit);refit();addEventListener('resize',refit);
+const all=document.querySelectorAll('.fit');const refit=()=>{all.forEach(fit);fitWings();};refit();addEventListener('resize',refit);
 // reveal
 const rio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');rio.unobserve(en.target);}}),{threshold:.15});
 document.querySelectorAll('.rv').forEach(r=>rio.observe(r));
