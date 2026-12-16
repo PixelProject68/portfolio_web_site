@@ -143,6 +143,21 @@ h1 em{font-style:normal;font-weight:200;letter-spacing:-.05em;background:linear-
 @keyframes tw{50%{opacity:.15}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes glo{50%{opacity:.7}}
+/* glass orb volume */
+.vol{inset:0;border-radius:50%;overflow:hidden;isolation:isolate;--a:#55D8FF;--b:#8A6CFF;--c:#3A57FF}
+.vol .nb{border-radius:50%;filter:blur(22px);mix-blend-mode:screen;animation:drift 16s ease-in-out infinite alternate}
+.vol .n1{left:-10%;top:48%;width:72%;height:62%;background:radial-gradient(circle,var(--a),transparent 68%);opacity:.75}
+.vol .n2{left:42%;top:-6%;width:66%;height:60%;background:radial-gradient(circle,var(--b),transparent 68%);opacity:.8;animation-duration:19s;animation-delay:-6s}
+.vol .n3{left:30%;top:56%;width:64%;height:54%;background:radial-gradient(circle,var(--c),transparent 70%);opacity:.7;animation-duration:22s;animation-delay:-11s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(6%,-5%) scale(1.08)}100%{transform:translate(-5%,4%) scale(.96)}}
+.vol .lit{inset:0;border-radius:50%;background:radial-gradient(ellipse 62% 36% at 50% 50%,rgba(4,6,30,.5),transparent 100%),radial-gradient(ellipse 70% 40% at 50% 4%,rgba(255,255,255,.26),transparent 70%);box-shadow:inset 0 -18px 36px -10px var(--a),inset 0 0 28px rgba(0,0,0,.45)}
+.vol .spec{inset:5px;border-radius:50%;box-shadow:inset 0 2px 0 rgba(255,255,255,.55);-webkit-mask:linear-gradient(160deg,#000 8%,transparent 42%);mask:linear-gradient(160deg,#000 8%,transparent 42%)}
+.vol .in2{inset:12px;border-radius:50%;border:1px solid rgba(255,255,255,.07)}
+.s3 .vol{--a:#FFB27A;--b:#FF7FA8;--c:#8A6CFF}
+.s3 .vol.night{--a:#55D8FF;--b:#8A6CFF;--c:#3A57FF}
+.dial .orb{left:12px;top:12px;width:224px;height:224px}
+.dial .vol .n1{opacity:.45}.dial .vol .n2{opacity:.55}.dial .vol .n3{opacity:.5}
+.dial .orb .base{inset:0;border-radius:50%;background:radial-gradient(circle,#0B1048 0%,#0A0F44 70%,#1A2AA8 100%)}
 .breath{animation:br 5s ease-in-out infinite}
 @keyframes br{50%{transform:scale(1.025)}}
 .sph .lb{left:0;width:100%;text-align:center}
@@ -351,6 +366,7 @@ const S1=()=>`<div class="sc s1">
  <div class="seg gl" data-seg><i class="kn"></i><span class="t">Будильник</span><span class="t">Таймер</span></div>
  <div class="dial">
   <i class="bl" style="left:44px;top:44px;width:160px;height:160px;background:#3352FF;opacity:.28;--b:60px"></i>
+  <div class="orb breath"><i class="base"></i><i class="vol"><i class="nb n1"></i><i class="nb n2"></i><i class="nb n3"></i><i class="lit"></i><i class="in2"></i><i class="spec"></i></i></div>
   <svg class="ring" width="248" height="248" viewBox="0 0 248 248">
    <defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FD4FF"/><stop offset=".5" stop-color="#7A5CFF"/><stop offset="1" stop-color="#3B5BFF"/></linearGradient>
    <linearGradient id="gd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFB27A"/><stop offset="1" stop-color="#FF7FA8"/></linearGradient>
@@ -377,7 +393,7 @@ const S2=()=>`<div class="sc s2">
  ${SB('03:12',.55)}
  <div class="chip gl" style="left:24px;top:60px;width:146px"><i class="rec"></i><div class="t" style="left:30px">Идёт запись</div></div>
  <div class="chip gl" style="left:252px;top:60px;width:84px">${ic('bell').replace('class="ico ','class="ico " style="left:12px;top:9px;width:18px;height:18px;color:rgba(255,255,255,.75)" ')}<div class="t" style="left:36px">07:10</div></div>
- <div class="sph breath"><i class="glow"></i><i class="base"></i><i class="rimg"></i><i class="rim"></i>
+ <div class="sph breath"><i class="glow"></i><i class="base"></i><i class="vol"><i class="nb n1"></i><i class="nb n2"></i><i class="nb n3"></i><i class="lit"></i><i class="in2"></i><i class="spec"></i></i><i class="rimg"></i><i class="rim"></i>
   ${stars([[62,70,.5,0],[160,58,.35,.6],[176,150,.4,1.2],[52,160,.3,1.8],[120,186,.25,.9],[96,46,.3,2.2]])}
   <div class="t lb" style="top:64px;font-size:13px;font-weight:500;color:rgba(255,255,255,.5)">Сейчас</div>
   <div class="t lb" style="top:80px;font-size:56px;font-weight:300;letter-spacing:-.01em">REM</div>
@@ -393,7 +409,7 @@ const S3=()=>`<div class="sc s3">
  ${SB('07:08')}
  <div class="t h1" style="left:24px;top:60px;font-size:28px;font-weight:600;letter-spacing:-.01em">Доброе утро</div><div class="t sub" style="left:24px;top:97px">Четверг, 12 декабря</div>
  <div class="rb gl" style="left:296px;top:62px;--r:20px;--o:.1">${ic('share')}</div>
- <div class="sph"><i class="glow"></i><i class="glow night"></i><i class="base"></i><i class="base night"></i><i class="rimg"></i><i class="rim"></i>
+ <div class="sph"><i class="glow"></i><i class="glow night"></i><i class="base"></i><i class="base night"></i><i class="vol"><i class="nb n1"></i><i class="nb n2"></i><i class="nb n3"></i><i class="lit"></i><i class="in2"></i><i class="spec"></i></i><i class="vol night"><i class="nb n1"></i><i class="nb n2"></i><i class="nb n3"></i><i class="lit"></i><i class="in2"></i><i class="spec"></i></i><i class="rimg"></i><i class="rim"></i>
   <div class="t lb num" data-num>0<small>%</small></div>
   <div class="t lb sub" style="top:136px;color:rgba(255,255,255,.7)">качество сна</div></div>
  <div class="t woke rise">Проснулись в 07:02, в лёгкой фазе</div>
