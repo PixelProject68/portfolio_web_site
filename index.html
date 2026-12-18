@@ -1844,6 +1844,21 @@ html{background:var(--paper)}
 .channel{min-height:clamp(46px,2.6vw,64px)}
 .foot{border-top:0;position:relative}
 .foot::before{content:"";position:absolute;top:0;left:clamp(0px,3.4vw - 8px,104px);right:clamp(0px,3.4vw - 8px,104px);height:1px;background:var(--line)}
+/* ---------- Desktop pass 2 2026-12-18: below 1600 the stage takes the whole grid, text sits above it ---------- */
+@media (min-width:761px) and (max-width:1599px){
+  .cases{gap:0}
+  .case,.case:nth-child(even){grid-template-columns:minmax(0,1fr);gap:clamp(24px,2.2vw,32px);padding-block:clamp(48px,4.4vw,64px);border-top:1px solid var(--line)}
+  .case:first-child{border-top:0;padding-top:0}
+  .case:last-child{padding-bottom:0}
+  .case .case-media,.case:nth-child(even) .case-media{order:2}
+  .case,.case:nth-child(even){width:100%;max-width:min(100%,calc((100svh - 150px) * 1.44));margin-inline:auto}   /* one column for every case, sized so the tallest stage (1.44) fits on screen and the flow plays without scrolling */
+  .case-text{order:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:clamp(32px,4vw,64px);row-gap:16px;align-items:start}
+  .case-text>.mono{grid-column:1;grid-row:1}
+  .case-text>h3{grid-column:1;grid-row:2 / span 3;max-width:16ch}
+  .case-text>p{grid-column:2;grid-row:1 / span 2;max-width:52ch}
+  .case-text>.tags{grid-column:2;grid-row:3}
+  .case-text>.open{grid-column:2;grid-row:4;justify-self:start}
+}
 /* ---------- Mobile pass 2026-12-18: one case = one block, one-line header, compact meta ---------- */
 @media (max-width:760px){
   /* header: name + availability, one line */
@@ -1871,8 +1886,8 @@ html{background:var(--paper)}
   @media (max-width:400px){.case-text>.mono{letter-spacing:.02em;gap:8px}.case-text>.mono::after{padding-left:10px}}
   .case .stage-wrap{order:3;margin-top:16px}
   .case-text>p{order:4;margin-top:16px}
-  .case-text>.tags{order:5;margin-top:12px;gap:0}
-  .case-text>.tags span{border:0;border-radius:0;padding:0;font:500 var(--t-xs)/1.6 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+  .case-text>.tags{order:5;margin-top:12px;gap:0;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+  .case-text>.tags span{flex:none;border:0;border-radius:0;padding:0;font:400 14px/1.5 var(--f-body);letter-spacing:0;color:var(--ink-2)}
   .case-text>.tags span+span::before{content:"·";margin-inline:8px;color:var(--ink-3)}
   .case-text>.open{order:6;margin-top:4px;padding-block:10px}
   .stage-wrap .frame{display:none}
@@ -3723,7 +3738,7 @@ html{background:var(--paper)}
 <template id="tpl-pay">
   <div class="stage sx st-tp" data-engine="pay" role="img" aria-label="TrxPay checkout: card payment on desktop and SBP bank transfer on mobile, waiting for the bank, success">
     <span class="sx-glow"></span><span class="sx-grain"></span>
-    <div class="scr desk" data-w="1440" data-h="1024"><div class="vp"></div></div>
+    <div class="scr desk" data-w="1440" data-h="1024" data-crop="170 52 1100 782"><div class="vp"></div></div>
     <div class="scr mob" data-w="390" data-h="844"><div class="vp"></div></div>
   </div>
 </template>
@@ -3832,7 +3847,7 @@ html{background:var(--paper)}
         eyebrow:"mooon · Cinema chain · 2026",
         title:"E-gift cards for a cinema chain",
         summary:"A gift card shop for mooon cinemas: personal purchase, corporate orders and an account. The path went from six steps to five, and the card stays the hero of every screen.",
-        tags:["Purchase flow", "Design system", "Desktop + mobile"],
+        tags:["Purchase flow", "Design system", "Responsive"],
         facts:[["Role", "UI/UX designer, HTML prototypes"], ["Scope", "Purchase wizard, B2B flow, account, admin"], ["Platform", "Web, responsive, light and dark"], ["Year", "2026"]],
         context:"mooon is a cinema chain in Belarus. Gift cards were sold online through a plain form. The brief asked for a page people want to share, a “wow” landing that still gets to payment fast. I worked with the product team and the CEO, with reviews in Slack and Figma comments.",
         challenge:"Make buying a gift feel like an occasion without making the flow longer. It had to work for one person buying one card on a phone and for a company ordering fifty.",
@@ -3893,7 +3908,7 @@ html{background:var(--paper)}
         eyebrow:"TrxPay · Fintech · 2026",
         title:"Hosted checkout for TrxPay",
         summary:"The hosted payment page of TrxPay: the buyer has a few minutes to pay an exact amount, and the rules that break a payment are written right on the page. Desktop and mobile.",
-        tags:["Checkout", "Fintech", "Desktop + mobile"],
+        tags:["Checkout", "Fintech", "Responsive"],
         facts:[["Role", "Sole designer"], ["Scope", "Payment page, QR, statuses, receipt"], ["Platform", "Web, desktop and mobile"], ["Year", "2026"]],
         context:"Merchants send buyers to TrxPay's payment page to finish a purchase. The payment details stay valid for a few minutes, so the page counts down. The buyer pays from their own bank: by card, by a transfer to the given details, or by scanning a QR code in the bank app.",
         challenge:"A transfer is easy to get wrong: another bank, a different amount, two payments instead of one, and the money can be lost. The page had to prevent these mistakes and keep the buyer calm while the payment is checked.",
@@ -3908,7 +3923,7 @@ html{background:var(--paper)}
         eyebrow:"Orbiq · iGaming · 2025",
         title:"Sign-up and crypto wallet for an online casino",
         summary:"Registration, sign-in, the lobby and a crypto wallet for an online casino. Players pick their welcome bonus right in the sign-up form. Desktop and mobile.",
-        tags:["Sign-up flow", "Crypto payments", "Desktop + mobile"],
+        tags:["Sign-up flow", "Crypto payments", "Responsive"],
         facts:[["Role", "UI/UX design"], ["Scope", "Sign up, sign in, recovery, lobby, wallet"], ["Platform", "Web, desktop and mobile"], ["Market", "iGaming"]],
         context:"An online casino with slots, live games, betting and crypto deposits. The welcome bonus is the main reason to sign up, and the registration form is the first screen a new player meets. The brand name Orbiq is made up for this case.",
         challenge:"Turn registration into the first step of the game, not a barrier. Keep the form short, keep the bonus in view, and make the first crypto deposit as simple as paying by card.",
@@ -3999,7 +4014,7 @@ html{background:var(--paper)}
         eyebrow:"mooon · Cinema chain · 2026",
         title:"Seat selection for a cinema chain, with a 3D view from the seat",
         summary:"A seat picker for mooon cinemas where the hall map is a live 3D scene. Pick a seat, and the camera flies from the plan into the chair, so the buyer sees the screen from that seat before paying.",
-        tags:["Purchase flow", "3D in the browser", "Desktop + mobile"],
+        tags:["Purchase flow", "3D in the browser", "Responsive"],
         facts:[["Role", "UI/UX designer, 3D HTML prototype"], ["Scope", "Hall map, view from the seat, tickets"], ["Platform", "Web, desktop and mobile"], ["Year", "2026"]],
         context:"mooon is a cinema chain in Belarus. Its mooon+ halls mix single seats and two-seat sofas at different prices, and on a flat seat map people can only guess how the screen will look from a row.",
         challenge:"Show the real view from any seat without adding a step: the 3D view has to be an option next to the tickets, not a gate before paying.",
@@ -4032,7 +4047,7 @@ html{background:var(--paper)}
         eyebrow:"mooon.by · Кино · 2026",
         title:"Электронные подарочные карты для сети кинотеатров",
         summary:"Онлайн-подарочная карта для mooon, сети кинотеатров в Беларуси. Покупка занимает пять коротких шагов. Получатель получает запечатанный конверт и открывает его на экране.",
-        tags:["Флоу покупки","Моушен","Десктоп и мобайл"],
+        tags:["Флоу покупки","Моушен","Адаптив"],
         facts:[["Роль","UI/UX-дизайн, моушен, прототип"],["Объём","Главная, мастер покупки, доставка, открытие"],["Платформа","Веб, адаптив, светлая и тёмная тема"],["Год","2026"]],
         context:"mooon продаёт подарочные карты в свои кинотеатры: электронные, пластиковые и абонементы. Электронную купить быстрее всего, но её сложнее всего сделать похожей на настоящий подарок: её не во что завернуть.",
         challenge:"Превратить форму с суммой и email в подарок. Покупатель должен уложиться примерно в минуту с телефона, а получатель — почувствовать, что о нём подумали.",
@@ -4092,7 +4107,7 @@ html{background:var(--paper)}
         eyebrow:"TrxPay · Финтех · 2026",
         title:"Платёжная страница TrxPay",
         summary:"Платёжная страница TrxPay: у покупателя несколько минут, чтобы оплатить точную сумму, а правила, из-за которых ломается платёж, написаны прямо на странице. Десктоп и мобилка.",
-        tags:["Checkout", "Финтех", "Десктоп + мобилка"],
+        tags:["Checkout", "Финтех", "Адаптив"],
         facts:[["Роль", "Единственный дизайнер"], ["Объём", "Страница оплаты, QR, статусы, чек"], ["Платформа", "Веб, десктоп и мобилка"], ["Год", "2026"]],
         context:"Мерчанты отправляют покупателей на платёжную страницу TrxPay, чтобы завершить покупку. Реквизиты действуют несколько минут, поэтому страница ведёт отсчёт. Покупатель платит из своего банка: картой, переводом по реквизитам или по QR-коду в приложении банка.",
         challenge:"В переводе легко ошибиться: другой банк, другая сумма, два платежа вместо одного, и деньги могут потеряться. Страница должна была предотвращать эти ошибки и успокаивать покупателя, пока платёж проверяется.",
@@ -4107,7 +4122,7 @@ html{background:var(--paper)}
         eyebrow:"Orbiq · iGaming · 2025",
         title:"Регистрация и криптокошелёк для онлайн-казино",
         summary:"Регистрация, вход, лобби и криптокошелёк для онлайн-казино. Игрок выбирает приветственный бонус прямо в форме регистрации. Десктоп и мобилка.",
-        tags:["Флоу регистрации", "Криптоплатежи", "Десктоп + мобилка"],
+        tags:["Флоу регистрации", "Криптоплатежи", "Адаптив"],
         facts:[["Роль", "UI/UX-дизайн"], ["Объём", "Регистрация, вход, восстановление, лобби, кошелёк"], ["Платформа", "Веб, десктоп и мобилка"], ["Рынок", "iGaming"]],
         context:"Онлайн-казино со слотами, live-играми, ставками и криптодепозитами. Приветственный бонус — главная причина зарегистрироваться, а форма регистрации — первый экран, который видит новый игрок. Название Orbiq придумано для этого кейса.",
         challenge:"Сделать регистрацию первым шагом игры, а не барьером. Форма короткая, бонус перед глазами, а первый криптодепозит не сложнее оплаты картой.",
@@ -4197,7 +4212,7 @@ html{background:var(--paper)}
         eyebrow:"mooon · Кино · 2026",
         title:"Выбор мест для сети кинотеатров с 3D-видом с места",
         summary:"Выбор мест для mooon, где схема зала — живая 3D-сцена. Выбираешь место, и камера пролетает со схемы в кресло: экран видно с этого места ещё до оплаты.",
-        tags:["Покупка", "3D в браузере", "Десктоп + мобилка"],
+        tags:["Покупка", "3D в браузере", "Адаптив"],
         facts:[["Роль", "UI/UX-дизайнер, 3D HTML-прототип"], ["Объём", "Схема зала, вид с места, билеты"], ["Платформа", "Веб, десктоп и мобилка"], ["Год", "2026"]],
         context:"mooon — сеть кинотеатров в Беларуси. В залах mooon+ есть одиночные кресла и диваны на двоих по разной цене, а по плоской схеме можно только гадать, как будет виден экран из ряда.",
         challenge:"Показать настоящий вид с любого места и не добавить шаг: 3D — возможность рядом с билетами, а не обязательный этап перед оплатой.",
@@ -4380,7 +4395,7 @@ html{background:var(--paper)}
     };
     if (mob && lay !== 'kiosk' && !mob.querySelector('.sx-dev')) mob.insertAdjacentHTML('beforeend', '<i class="sx-dev" aria-hidden="true"><b class="sb"><b>9:41</b><span><i></i><i></i><i></i><i></i><em></em></span></b><b class="isl"></b><b class="ac"></b><b class="vu"></b><b class="vd"></b><b class="pw"></b></i>');
     const fit = () => {
-      const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
+      const W = stage.clientWidth; let H = stage.clientHeight; if (!W || !H) return;
       const narrow = W < 640;
       if (lay === 'solo'){
         // fit by width, but never taller than the frame: equal margins, nothing cut at the bottom
@@ -4410,12 +4425,24 @@ html{background:var(--paper)}
         return;
       }
       stage.classList.toggle('sx-narrow', narrow || !desk);
+      const cvs = stage.closest('.cv-stage');
       if (!narrow && desk){
-        const dw = +desk.dataset.w, dh = +desk.dataset.h, k = W*0.775/dw;
+        // one framing rule: the desktop sits whole, with the same air above and below; the stage takes its height from it.
+        // data-crop="x y w h" (artboard px) shows only the part of a sparse artboard where the design is: a close-up
+        const dw = +desk.dataset.w, dh = +desk.dataset.h, kP = W*0.775/dw;
+        const cr = (desk.dataset.crop || '').trim().split(/\s+/).map(Number), [cx, cy, cw, ch] = cr.length === 4 ? cr : [0, 0, dw, dh];
+        const k = W*0.775/cw, pad = W*0.072;
+        if (matchMedia('(min-width:761px)').matches){
+          const ar = (W/(ch*k + 2*pad)).toFixed(4);
+          if (stage.style.aspectRatio !== ar){ stage.style.aspectRatio = ar; if (cvs) cvs.style.maxWidth = `min(100%, calc((100vh - 160px) * ${ar}))`; }
+          H = stage.clientHeight;
+        }
         desk.hidden = false;
-        place(desk, k, dw, dh, W*0.035, H*0.115, 14);
-        if (mob) place(mob, k, +mob.dataset.w, +mob.dataset.h, W*0.758 + 13*k, H*0.2, 40);   // +13pt: the iPhone body, so it covers no more of the desktop than the bare screen did
+        place(desk, k, dw, dh, W*0.035, pad, 14);
+        if (cr.length === 4){ desk.style.width = cw*k + 'px'; desk.style.height = ch*k + 'px'; desk.firstElementChild.style.transform = `translate(${-cx*k}px,${-cy*k}px) scale(${k})`; }
+        if (mob){ const mh = +mob.dataset.h; place(mob, kP, +mob.dataset.w, mh, W*0.758 + 13*kP, (H - mh*kP)/2 + W*0.04, 40); }   // +13pt: the iPhone body, so it covers no more of the desktop than the bare screen did
       } else if (mob){
+        if (stage.style.aspectRatio){ stage.style.aspectRatio = ''; if (cvs) cvs.style.maxWidth = ''; H = stage.clientHeight; }
         if (desk) desk.hidden = true;
         // in the case window the step tabs sit on top: the phone starts below them
         const tabs = (stage.__nav || stage.querySelector('.lm-steps')) && !stage.closest('.case'), t = tabs ? 50 : H*0.07;
