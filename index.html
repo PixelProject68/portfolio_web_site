@@ -85,7 +85,7 @@ html{background:var(--paper)}
 .nav-links{display:flex;gap:clamp(14px,1.6vw,40px)}
 .nav-links a{text-decoration:none;font-size:var(--t-s);color:var(--ink-2)}
 .nav-links a:hover{color:var(--ink)}
-.status{display:flex;align-items:center;gap:8px;font-size:var(--t-s);padding:7px 14px 7px 12px;border:1px solid var(--line);border-radius:99px;background:var(--surface);white-space:nowrap}
+.status{text-decoration:none;color:inherit;display:flex;align-items:center;gap:8px;font-size:var(--t-s);padding:7px 14px 7px 12px;border:1px solid var(--line);border-radius:99px;background:var(--surface);white-space:nowrap}
 .status i{width:8px;height:8px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 var(--live);animation:pulse 2.4s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--live) 55%,transparent)}70%,100%{box-shadow:0 0 0 7px transparent}}
 
@@ -1824,6 +1824,48 @@ html{background:var(--paper)}
   .meta div+div{border-left:0;padding-left:0;margin-top:16px;border-top:1px solid var(--line)}
   .status{font-size:12px;padding:6px 10px}
 }
+/* ---------- Mobile pass 2026-12-18: one case = one block, one-line header, compact meta ---------- */
+@media (max-width:760px){
+  /* header: name + availability, one line */
+  .brand span{display:none}
+  .nav{padding-block:12px}
+  .nav-shell.is-stuck .nav{padding-block:10px}
+  .status{display:flex;font-size:12px;padding:6px 10px;gap:6px}
+  /* hero: size badge no longer lands on the lead */
+  .hero-row{margin-top:52px}
+  .hero .meta{grid-template-columns:minmax(0,1fr);margin-top:32px}
+  .hero .meta div,.hero .meta div+div{flex-direction:row;align-items:baseline;gap:16px;padding:12px 0;border-left:0;margin-top:0;border-top:1px solid var(--line)}
+  .hero .meta div:first-child{border-top:0}
+  .hero .meta .mono{flex:0 0 76px}
+  /* cases: header above the preview, clear end of each block */
+  .cases{gap:0;counter-reset:cs}
+  .case,.case:nth-child(even){display:flex;flex-direction:column;align-items:stretch;gap:0;counter-increment:cs;padding-block:24px 64px;border-top:1px solid var(--line)}
+  .case:first-child{border-top:0;padding-top:0}
+  .case:last-child{padding-bottom:0}
+  .case-media,.case-text{display:contents}
+  .case .frame-label{display:none}
+  .case-text>.mono{order:1;display:flex;align-items:baseline;gap:12px}
+  .case-text>.mono::before{content:counter(cs,decimal-leading-zero);color:var(--ink)}
+  .case-text>.mono::after{content:"Live";margin-left:auto;padding-left:12px;white-space:nowrap;background:radial-gradient(circle at 3px 50%,var(--live) 3px,transparent 3.5px) no-repeat}
+  .case-text>h3{order:2;margin-top:8px}
+  @media (max-width:400px){.case-text>.mono{letter-spacing:.02em;gap:8px}.case-text>.mono::after{padding-left:10px}}
+  .case .stage-wrap{order:3;margin-top:16px}
+  .case-text>p{order:4;margin-top:16px}
+  .case-text>.tags{order:5;margin-top:12px;gap:0}
+  .case-text>.tags span{border:0;border-radius:0;padding:0;font:500 var(--t-xs)/1.6 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+  .case-text>.tags span+span::before{content:"·";margin-inline:8px;color:var(--ink-3)}
+  .case-text>.open{order:6;margin-top:4px;padding-block:10px}
+  .stage-wrap .frame{display:none}
+  /* lists: no double rule under section heads */
+  .step:first-child{border-top:0;padding-top:0}
+  /* contact: equal channel cards, address never breaks mid-word */
+  .channel{width:100%}
+  .channel .arr{margin-left:auto}
+  .mail{font-size:min(24px,6.2vw);word-break:normal;overflow-wrap:anywhere}
+  /* case window: the way back stays at hand */
+  .cv-bar{position:sticky;top:0;z-index:20;background:var(--paper);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+  #cvCount{display:block}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -3463,7 +3505,7 @@ html{background:var(--paper)}
       <a href="#approach" data-t="navApproach">Approach</a>
       <a href="#contact" data-t="navContact">Contact</a>
     </nav>
-    <span class="status"><i aria-hidden="true"></i><span data-t="status">Open to remote roles</span></span>
+    <a class="status" href="#contact"><i aria-hidden="true"></i><span data-t="status">Open to remote roles</span></a>
   </div>
 </header></div>
 
@@ -7924,13 +7966,14 @@ ${S(p+'el',130,100.89,.606,-.796,7,'#fff',.22)}${S(p+'er',390,100.89,-.606,-.796
       <a class="cv-next" href="#${next.id}"><span class="mono" style="grid-column:1/-1">${esc(t.next)}</span><b>${esc(next.title)}</b><span class="btn">${esc(t.openShort)} <span class="arr" aria-hidden="true">→</span></span></a>`;
     body.querySelector('.cv-stage').appendChild(makeStage(c));
   }
-  let lastFocus = null;
+  let lastFocus = null, listY = null, curId = null, booted = false;
   function route(){
     const id = location.hash.slice(1);
     const c = cases().find(x => x.id === id);
     if (c){
       const wasHidden = view.hidden;
-      if (wasHidden) lastFocus = document.activeElement;
+      if (wasHidden){ lastFocus = document.activeElement; listY = booted ? scrollY : null; }
+      curId = c.id;
       render(c);
       view.hidden = false; view.scrollTop = 0;
       document.documentElement.style.overflow = 'hidden';
@@ -7938,10 +7981,14 @@ ${S(p+'el',130,100.89,.606,-.796,7,'#fff',.22)}${S(p+'er',390,100.89,-.606,-.796
     } else if (!view.hidden){
       view.hidden = true;
       document.documentElement.style.overflow = '';
+      if (listY != null) scrollTo(0, listY);
+      else { const card = list.querySelector('a.case[href="#' + curId + '"]'); if (card) card.scrollIntoView({block:'center'}); }
+      listY = null;
       if (lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
     }
   }
-  function close(){ location.hash = 'work'; }
+  // drop the hash in place: no jump to #work, no extra history entry; route() puts the list back where the reader left it
+  function close(){ history.replaceState(null, '', location.pathname + location.search); route(); }
   $('#cvClose').addEventListener('click', close);
   addEventListener('keydown', e => { if (e.key === 'Escape' && !view.hidden) close(); });
   addEventListener('hashchange', route);
@@ -7961,7 +8008,7 @@ ${S(p+'el',130,100.89,.606,-.796,7,'#fff',.22)}${S(p+'er',390,100.89,-.606,-.796
   document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
 
   /* ---------- Boot ---------- */
-  applyStatic(); renderCases(); renderLab(); buildHero(); route();
+  applyStatic(); renderCases(); renderLab(); buildHero(); route(); booted = true;
   const go = () => setTimeout(start, 350);
   (document.fonts && document.fonts.ready) ? document.fonts.ready.then(go) : go();
 })();
